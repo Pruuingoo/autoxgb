@@ -1,5 +1,8 @@
 """Tests for AutoLagSelector."""
 
+import inspect
+import re
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -367,6 +370,17 @@ class TestAutoLagSelector:
             max_lags=30, seasonal_period=12, include_seasonal_lags=False
         ).fit(noise)
         assert selector.selected_lags_ == [1, 12]
+
+    def test_docstring_documents_every_constructor_parameter(self):
+        """The class docstring's Args section lists exactly the constructor's parameters."""
+        docstring = AutoLagSelector.__doc__ or ""
+        parameters = list(inspect.signature(AutoLagSelector).parameters)
+        documented = re.findall(r"^\s{8}(\w+):", docstring, flags=re.MULTILINE)
+
+        missing = [name for name in parameters if name not in documented]
+        unknown = [name for name in documented if name not in parameters]
+        assert not missing, f"parameters missing from the docstring: {missing}"
+        assert not unknown, f"docstring documents unknown parameters: {unknown}"
 
 
 class TestAutoLagSelectorArgumentValidation:
