@@ -373,9 +373,11 @@ class TestAutoLagSelector:
 
     def test_docstring_documents_every_constructor_parameter(self):
         """The class docstring's Args section lists exactly the constructor's parameters."""
-        docstring = AutoLagSelector.__doc__ or ""
+        # cleandoc gives the same indentation on every Python version (3.13 strips it itself).
+        docstring = inspect.cleandoc(AutoLagSelector.__doc__ or "")
         parameters = list(inspect.signature(AutoLagSelector).parameters)
-        documented = re.findall(r"^\s{8}(\w+):", docstring, flags=re.MULTILINE)
+        args = docstring.split("Args:", 1)[1].split("\n\n", 1)[0]
+        documented = re.findall(r"^ {4}(\w+):", args, flags=re.MULTILINE)
 
         missing = [name for name in parameters if name not in documented]
         unknown = [name for name in documented if name not in parameters]
